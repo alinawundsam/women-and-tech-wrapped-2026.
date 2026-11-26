@@ -255,7 +255,7 @@ p{margin:0;font-size:16px;line-height:1.5;max-width:34ch;color:var(--sub)}
     <section class="card c-light" data-dur="15000">
       <div class="vids-ibm rise">
         <div class="main"><video src="video/ibmer1.mp4" poster="img/ibmer1-poster.jpg" controls playsinline preload="metadata" aria-label="An IBMer on what the Women &amp; Tech series meant"></video></div>
-        <div class="side"><button class="pick" type="button" data-src="video/ibmer2.mp4" data-poster="img/ibmer2-poster.jpg" aria-label="Play the next IBMer video"><img src="img/ibmer2-poster.jpg" alt=""><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="rgba(22,22,22,.55)"/><path fill="#fff" d="M12 9.5v13l10.5-6.5z"/></svg><span>Next voice</span></button><div class="soon">Video 3<br>coming soon</div></div>
+        <div class="side"><button class="pick" type="button" data-src="video/ibmer2.mp4" data-poster="img/ibmer2-poster.jpg" aria-label="Play the next IBMer video"><img src="img/ibmer2-poster.jpg" alt=""><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="rgba(22,22,22,.55)"/><path fill="#fff" d="M12 9.5v13l10.5-6.5z"/></svg><span>Up next</span></button></div>
       </div>
       <div class="eyebrow rise">In their words</div>
       <h2 class="rise">IBMers on what this series meant</h2>
@@ -319,22 +319,24 @@ function show(n){
   fills.forEach((f,k)=>f.style.width=k<i?'100%':'0');
   cards[i].querySelectorAll('[data-count]').forEach(count);
   cards[i].querySelectorAll('.marq div,.strip div,.qwall>div').forEach(el=>{el.style.animation='none';void el.offsetWidth;el.style.animation=''});
-  cards[i].querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play().catch(()=>{})});
+  if(cards[i].onShow)cards[i].onShow();else cards[i].querySelectorAll('video').forEach(v=>{v.currentTime=0;v.play().catch(()=>{})});
   cards.forEach((c,k)=>{if(k!==i)c.querySelectorAll('video').forEach(v=>v.pause())});
   elapsed=0;t0=performance.now();
 }
 function tick(now){
   if(!paused){elapsed+=now-t0;}
   t0=now;
-  const d=+cards[i].dataset.dur||DUR;
+  const pr=cards[i].progress?cards[i].progress():null;
+  if(pr!==null){fills[i].style.width=Math.min(100,pr*100)+'%'}
+  else{const d=+cards[i].dataset.dur||DUR;
   fills[i].style.width=Math.min(100,elapsed/d*100)+'%';
-  if(elapsed>=d)show(i+1);
+  if(elapsed>=d)show(i+1);}
   raf=requestAnimationFrame(tick);
 }
 document.getElementById('next').onclick=()=>show(i+1);
 document.getElementById('prev').onclick=()=>show(i-1);
 const pb=document.getElementById('pause');
-pb.onclick=()=>{paused=!paused;pb.textContent=paused?'Play':'Pause'};
+pb.onclick=()=>{paused=!paused;pb.textContent=paused?'Play':'Pause';if(cards[i].setPaused)cards[i].setPaused(paused)};
 document.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);if(e.key===' '){e.preventDefault();pb.click()}});
 
 /* floating photo bubbles */
@@ -344,15 +346,25 @@ const fl=document.getElementById('float');
   d.style.cssText=`--s:clamp(44px,12.5vw,56px);left:${(r%2?9:2)+c*18.5}%;top:calc(4px + ${r/4} * (100% - var(--s) - 12px));--d:${4+n%4}s;--x:${(n%2?1:-1)*3}px;--y:${(n%3-1)*3}px;background-image:url(img/p${n+1}.jpg)`;
   fl.appendChild(d);}
   return n},0);
-/* IBMer videos: swap the tapped one into the big player */
-document.querySelectorAll('.vids-ibm .pick').forEach(btn=>btn.onclick=()=>{
-  const v=btn.closest('.vids-ibm').querySelector('.main video');
-  const old={src:v.getAttribute('src'),poster:v.getAttribute('poster')};
-  v.src=btn.dataset.src;v.poster=btn.dataset.poster;
-  btn.dataset.src=old.src;btn.dataset.poster=old.poster;btn.querySelector('img').src=old.poster;
-  btn.querySelector('span').textContent='Previous voice';
-  v.play().catch(()=>{});paused=true;pb.textContent='Play';
-});
+/* IBMer videos: play both in a row, then move on */
+const vc=document.querySelector('.vids-ibm');
+if(vc){
+  const card=vc.closest('.card'),mv=vc.querySelector('.main video'),tile=vc.querySelector('.pick');
+  const seq=[{src:mv.getAttribute('src'),poster:mv.getAttribute('poster')},{src:tile.dataset.src,poster:tile.dataset.poster}];
+  let cur=0;
+  const tryPlay=()=>{mv.play().catch(()=>{mv.muted=true;mv.play().catch(()=>{})})};
+  const load=(n,play)=>{cur=n;mv.src=seq[n].src;mv.poster=seq[n].poster;
+    tile.querySelector('img').src=seq[1-n].poster;
+    tile.querySelector('span').textContent=n===0?'Up next':'Previous voice';
+    tile.setAttribute('aria-label',n===0?'Play the next IBMer video':'Play the previous IBMer video');
+    if(play)tryPlay();};
+  tile.onclick=()=>{load(1-cur,true);if(paused){paused=false;pb.textContent='Pause'}};
+  mv.addEventListener('ended',()=>{if(cards[i]!==card)return;if(cur===0)load(1,true);else show(i+1)});
+  mv.addEventListener('error',()=>{card.vidFailed=true});
+  card.onShow=()=>{card.vidFailed=false;load(0,!paused)};
+  card.progress=()=>card.vidFailed?null:(mv.duration?(cur+mv.currentTime/mv.duration)/2:cur/2);
+  card.setPaused=p=>{p?mv.pause():tryPlay()};
+}
 /* local video drops */
 document.querySelectorAll('.vid input').forEach(inp=>inp.onchange=e=>{
   const f=e.target.files[0];if(!f)return;
