@@ -132,17 +132,8 @@ p{margin:0;font-size:16px;line-height:1.5;max-width:34ch;color:var(--sub)}
 .host img{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:var(--purple-30)}
 .host b{display:block;font-size:18px;font-weight:600;line-height:1.2}
 .host span{display:block;font:400 12px/1.33 var(--mono);letter-spacing:.32px;color:var(--gray-70);margin-top:2px}
-/* editions card: drifting brand orbs */
+/* editions card */
 .c-eds{background:linear-gradient(180deg,var(--purple-10) 0%,var(--gray-10) 70%)}
-.orbs{position:absolute;left:0;right:0;top:0;height:28%;overflow:hidden;pointer-events:none}
-.orb{position:absolute;border-radius:50%;opacity:.9;animation:orb 9s ease-in-out infinite alternate}
-.o1{width:36%;aspect-ratio:1;left:4%;top:8%;background:radial-gradient(circle at 32% 28%,#e8daff 0%,#a56eff 45%,#6929c4 100%)}
-.o2{width:26%;aspect-ratio:1;right:6%;top:18%;background:radial-gradient(circle at 32% 28%,#d0e2ff 0%,#4589ff 50%,#0f62fe 100%);animation-duration:12s;animation-delay:-3s}
-.o3{width:16%;aspect-ratio:1;left:46%;top:44%;background:radial-gradient(circle at 32% 28%,#ffd6e8 0%,#ee5396 50%,#d02670 100%);animation-duration:7s;animation-delay:-1s}
-.o4{width:8%;aspect-ratio:1;left:58%;top:8%;background:var(--purple-30);border-radius:4px;animation-duration:10s;animation-name:spin}
-@keyframes orb{from{transform:translate(0,0) scale(1)}to{transform:translate(8%,10%) scale(1.1)}}
-@keyframes spin{from{transform:rotate(0) translateY(0)}to{transform:rotate(45deg) translateY(24px)}}
-.c-eds>*:not(.orbs){position:relative;z-index:1}
 /* IBMer videos */
 .vids-ibm{position:relative;z-index:4;flex:1 1 0;min-height:0;display:grid;grid-template-columns:2fr 1fr;grid-template-rows:100%;gap:8px}
 .vids-ibm .main{height:100%;border-radius:var(--radius-lg);overflow:hidden;background:var(--gray-100);box-shadow:var(--shadow-lg)}
@@ -189,7 +180,6 @@ p{margin:0;font-size:16px;line-height:1.5;max-width:34ch;color:var(--sub)}
     </section>
 
     <section class="card c-light c-eds">
-      <div class="orbs" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><i class="orb o4"></i></div>
       <div class="eyebrow rise">We came back every two months</div>
       <h2 class="rise">3 editions. 3 <span class="acc">frontier topics.</span></h2>
       <div class="eds rise">
